@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>容器列表 - Swift网盘</title>
+    {% load static %}
+    <link rel="stylesheet" type="text/css" href="{% static 'css/containers.css' %}"/>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background-attachment: fixed;
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 20px;
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+
+        html {
+            overflow-y: auto;
+            overflow-x: hidden;
+            height: auto;
+            min-height: 100%;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* 顶部导航栏 */
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 20px 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .header h1 {
+            color: #333;
+            font-size: 24px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .header-icon {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 18px;
+        }
+
+        /* 主内容卡片 */
+        .main-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(10px);
+            animation: fadeIn 0.5s ease-out;
+            overflow: visible;
+            min-height: auto;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* 创建按钮 */
+        .create-btn {
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(17, 153, 142, 0.3);
+            margin-bottom: 30px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .create-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(17, 153, 142, 0.4);
+        }
+
+        /* 消息提示 */
+        .msg {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 15px 25px;
+            border-radius: 10px;
+            color: white;
+            font-size: 16px;
+            font-weight: 500;
+            z-index: 9999;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            animation: slideDown 0.3s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateX(-50%) translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(-50%) translateY(0);
+            }
+        }
+
+        .msg.success {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        }
+
+        .msg.error {
+            background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
+        }
+
+        /* 表格样式 */
+        .table-container {
+            overflow-x: auto;
+            overflow-y: visible;
+            margin: 30px 0;
+            max-height: none;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        table th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 18px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        table td {
+            padding: 18px;
+            border-bottom: 1px solid #f0f0f0;
+            color: #333;
+        }
+
+        table tr:last-child td {
+            border-bottom: none;
+        }
+
+        table tr:hover {
+            background: #f8f9fa;
+            transition: background 0.2s;
+        }
+
+        table a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.3s;
+        }
+
+        table a:hover {
+            color: #764ba2;
+            text-decoration: underline;
+        }
+
+        /* 操作按钮 */
+        .butt1 {
+            padding: 8px 16px;
+            background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 2px 8px rgba(235, 51, 73, 0.3);
+        }
+
+        .butt1:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(235, 51, 73, 0.4);
+        }
+
+        /* 分页样式 */
+        .pagination {
+            text-align: center;
+            margin: 30px 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .pagination a {
+            padding: 10px 18px;
+            background: white;
+            color: #667eea;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: all 0.3s;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .pagination a:hover {
+            background: #667eea;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+
+        .pagination span {
+            padding: 10px 18px;
+            color: #666;
+            font-weight: 500;
+        }
+
+        /* 空状态 */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .empty-state-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+        }
+
+        .empty-state-text {
+            font-size: 18px;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .main-card {
+                padding: 20px;
+            }
+
+            .header {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            table {
+                font-size: 14px;
+            }
+
+            table th,
+            table td {
+                padding: 12px 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 顶部导航栏 -->
+        <div class="header">
+            <h1>
+                <span class="header-icon">📁</span>
+                容器列表
+            </h1>
+        </div>
+
+        <!-- 主内容卡片 -->
+        <div class="main-card">
+            <!-- 创建容器按钮 -->
+            <div style="text-align: center;">
+                <button class="create-btn" onclick="createContainer()">
+                    ➕ 创建新容器
+                </button>
+            </div>
+
+            <!-- 消息提示容器（默认隐藏） -->
+            <div id="msgContainer" class="msg" style="display: none;"></div>
+
+            <!-- Django 消息提示 -->
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="msg {% if message.tags == 'error' %}error{% else %}success{% endif %}" style="display: block;">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            {% if resp1 %}
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>名称</th>
+                                <th>创建时间</th>
+                                <th>对象数量</th>
+                                <th>容器大小</th>
+                                <th style="text-align: center;">操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for key in resp1 %}
+                            <tr>
+                                <td>
+                                    <a href="/objects/{{key.name}}/">{{key.name}}</a>
+                                </td>
+                                <td>{{key.create_time}}</td>
+                                <td>{{key.count}}</td>
+                                <td>{{key.bytes|filesizeformat}}</td>
+                                <td style="text-align: center;">
+                                    <form method="post" action="/delete_container/{{key.name}}/" style="display:inline;" onsubmit="return confirm('确定删除容器 {{key.name}} 吗？\n容器内所有文件将一同删除！')">
+                                        {% csrf_token %}
+                                        <input class="butt1" type="submit" value="删除">
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- 分页 -->
+                <div class="pagination">
+                    {% if resp1.has_previous %}
+                        <a href="?page=1">|&lt; 第一页</a>
+                        <a href="?page={{ resp1.previous_page_number }}">← 前一页</a>
+                    {% endif %}
+                    <span>第 {{resp1.number}} 页 / 共 {{resp1.paginator.num_pages}} 页</span>
+                    {% if resp1.has_next %}
+                        <a href="?page={{resp1.next_page_number}}">下一页 →</a>
+                        <a href="?page={{resp1.paginator.num_pages}}">最末页 &gt;|</a>
+                    {% endif %}
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <div class="empty-state-icon">📭</div>
+                    <div class="empty-state-text">暂无容器</div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- 弹窗创建容器的 JS 逻辑 -->
+    <script>
+        // 获取 CSRF Token（Django 必须）
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+        const csrftoken = getCookie('csrftoken');
+
+        // 弹窗创建容器
+        function createContainer() {
+            // 弹出输入框，获取用户输入的容器名
+            const containerName = prompt('请输入要创建的容器名称（仅支持字母、数字、-、_）：');
+            
+            // 取消输入或输入为空，直接返回
+            if (!containerName || containerName.trim() === '') {
+                showMsg('容器名称不能为空！', 'error');
+                return;
+            }
+            const name = containerName.trim();
+
+            // 验证容器名称合法性（Swift 规则）
+            const reg = /^[a-zA-Z0-9-_]+$/;
+            if (!reg.test(name)) {
+                showMsg('容器名称非法！仅支持字母、数字、减号（-）、下划线（_）', 'error');
+                return;
+            }
+
+            // AJAX 提交创建请求（无刷新）
+            fetch('/create_container/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-CSRFToken': csrftoken
+                },
+                body: `container_name=${encodeURIComponent(name)}`
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showMsg(`容器 '${name}' 创建成功！`, 'success');
+                    // 刷新页面，显示新容器（也可以用 JS 动态添加，无需刷新）
+                    setTimeout(() => window.location.reload(), 1500);
+                } else {
+                    showMsg(`创建失败：${data.msg}`, 'error');
+                }
+            })
+            .catch(error => {
+                showMsg('网络错误，创建失败！', 'error');
+                console.error('创建容器失败：', error);
+            });
+        }
+
+        // 显示消息提示（自动消失）
+        function showMsg(content, type) {
+            const msgContainer = document.getElementById('msgContainer');
+            msgContainer.textContent = content;
+            msgContainer.className = `msg ${type}`;
+            msgContainer.style.display = 'block';
+            
+            // 3 秒后隐藏消息
+            setTimeout(() => {
+                msgContainer.style.display = 'none';
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

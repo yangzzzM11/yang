@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>文件列表 - {{data2}} - Swift网盘</title>
+    {% load static %}
+    <link rel="stylesheet" type="text/css" href="{% static 'css/objects.css' %}"/>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            overflow-y: auto;
+            overflow-x: hidden;
+            height: auto;
+            min-height: 100%;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background-attachment: fixed;
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 20px;
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* 顶部导航栏 */
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 20px 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .header h1 {
+            color: #333;
+            font-size: 24px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .header-icon {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 18px;
+        }
+
+        .btn-back {
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #bdc3c7 0%, #2c3e50 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.3s;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-back:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        /* 主内容卡片 */
+        .main-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(10px);
+            animation: fadeIn 0.5s ease-out;
+            overflow: visible;
+            min-height: auto;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* 表格样式 */
+        .table-container {
+            overflow-x: auto;
+            overflow-y: visible;
+            margin: 30px 0;
+            max-height: none;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        table th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 18px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        table th:last-child {
+            text-align: center;
+        }
+
+        table td {
+            padding: 18px;
+            border-bottom: 1px solid #f0f0f0;
+            color: #333;
+        }
+
+        table tr:last-child td {
+            border-bottom: none;
+        }
+
+        table tr:hover {
+            background: #f8f9fa;
+            transition: background 0.2s;
+        }
+
+        /* 操作按钮 */
+        .butt1 {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin: 0 3px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+        }
+
+        .butt1[value="查看"] {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .butt1[value="下载"] {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+        }
+
+        .butt1[value="删除"] {
+            background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
+            color: white;
+        }
+
+        .butt1:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+        }
+
+        /* 分页样式 */
+        .pagination {
+            text-align: center;
+            margin: 30px 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .pagination a {
+            padding: 10px 18px;
+            background: white;
+            color: #667eea;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: all 0.3s;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .pagination a:hover {
+            background: #667eea;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+
+        .pagination span {
+            padding: 10px 18px;
+            color: #666;
+            font-weight: 500;
+        }
+
+        /* 上传区域 */
+        .upload-section {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 12px;
+            padding: 30px;
+            margin-top: 30px;
+            text-align: center;
+        }
+
+        .upload-section h3 {
+            color: #333;
+            font-size: 18px;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .upload-form {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .upload-form input[type="file"] {
+            padding: 10px;
+            border: 2px dashed #667eea;
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .upload-form input[type="file"]:hover {
+            border-color: #764ba2;
+            background: #f8f9fa;
+        }
+
+        .upload-form input[type="submit"] {
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(17, 153, 142, 0.3);
+        }
+
+        .upload-form input[type="submit"]:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(17, 153, 142, 0.4);
+        }
+
+        /* 空状态 */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .empty-state-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+        }
+
+        .empty-state-text {
+            font-size: 18px;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .main-card {
+                padding: 20px;
+            }
+
+            .header {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            table {
+                font-size: 14px;
+            }
+
+            table th,
+            table td {
+                padding: 12px 8px;
+            }
+
+            .upload-form {
+                flex-direction: column;
+            }
+
+            .upload-form input[type="file"],
+            .upload-form input[type="submit"] {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 顶部导航栏 -->
+        <div class="header">
+            <h1>
+                <span class="header-icon">📂</span>
+                当前容器: {{data2}}
+            </h1>
+            <a href="/containers" class="btn-back">← 返回容器列表</a>
+        </div>
+
+        <!-- 主内容卡片 -->
+        <div class="main-card">
+            <!-- 统计信息和筛选区域 -->
+            <div style="background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%); border-radius: 12px; padding: 20px; margin-bottom: 30px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;">
+                    <div>
+                        <div style="font-size: 14px; color: #666; margin-bottom: 5px;">文件统计</div>
+                        <div style="font-size: 20px; font-weight: 600; color: #333;">
+                            共 {{ total_files|default:0 }} 个文件 • {{ total_size|filesizeformat|default:"0 B" }}
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                        <div style="font-size: 12px; color: #666;">📷 图片: {{ category_stats.image|default:0 }}</div>
+                        <div style="font-size: 12px; color: #666;">🎬 视频: {{ category_stats.video|default:0 }}</div>
+                        <div style="font-size: 12px; color: #666;">🎵 音频: {{ category_stats.audio|default:0 }}</div>
+                        <div style="font-size: 12px; color: #666;">📄 文档: {{ category_stats.document|default:0 }}</div>
+                        <div style="font-size: 12px; color: #666;">📦 压缩: {{ category_stats.archive|default:0 }}</div>
+                        <div style="font-size: 12px; color: #666;">💻 代码: {{ category_stats.code|default:0 }}</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 搜索和分类筛选 -->
+            <div style="display: flex; gap: 15px; margin-bottom: 20px; flex-wrap: wrap;">
+                <form method="get" style="flex: 1; min-width: 200px; display: flex; gap: 10px;">
+                    <input type="text" name="search" value="{{ search_query|default:'' }}" placeholder="🔍 搜索文件名..." 
+                           style="flex: 1; padding: 12px 15px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 14px; outline: none; transition: all 0.3s;"
+                           onfocus="this.style.borderColor='#667eea'; this.style.boxShadow='0 0 0 3px rgba(102, 126, 234, 0.1)'"
+                           onblur="this.style.borderColor='#e0e0e0'; this.style.boxShadow='none'">
+                    <input type="hidden" name="category" value="{{ category_filter|default:'all' }}">
+                    <button type="submit" style="padding: 12px 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer;">搜索</button>
+                    {% if search_query %}
+                    <a href="?category={{ category_filter|default:'all' }}" style="padding: 12px 15px; background: #f0f0f0; color: #666; border-radius: 8px; text-decoration: none; display: flex; align-items: center;">清除</a>
+                    {% endif %}
+                </form>
+            </div>
+
+            <!-- 分类筛选标签 -->
+            <div style="display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap;">
+                <a href="?category=all{% if search_query %}&search={{ search_query }}{% endif %}" 
+                   style="padding: 8px 16px; background: {% if category_filter == 'all' or not category_filter %}linear-gradient(135deg, #667eea 0%, #764ba2 100%){% else %}#f0f0f0{% endif %}; 
+                          color: {% if category_filter == 'all' or not category_filter %}white{% else %}#666{% endif %}; 
+                          border-radius: 8px; text-decoration: none; font-size: 14px; font-weight: 500; transition: all 0.3s;">
+                    全部 ({{ category_stats.all|default:0 }})
+                </a>
+                <a href="?category=image{% if search_query %}&search={{ search_query }}{% endif %}" 
+                   style="padding: 8px 16px; background: {% if category_filter == 'image' %}linear-gradient(135deg, #f093fb 0%, #f5576c 100%){% else %}#f0f0f0{% endif %}; 
+                          color: {% if category_filter == 'image' %}white{% else %}#666{% endif %}; 
+                          border-radius: 8px; text-decoration: none; font-size: 14px; font-weight: 500;">
+                    📷 图片 ({{ category_stats.image|default:0 }})
+                </a>
+                <a href="?category=video{% if search_query %}&search={{ search_query }}{% endif %}" 
+                   style="padding: 8px 16px; background: {% if category_filter == 'video' %}linear-gradient(135deg, #4facfe 0%, #00f2fe 100%){% else %}#f0f0f0{% endif %}; 
+                          color: {% if category_filter == 'video' %}white{% else %}#666{% endif %}; 
+                          border-radius: 8px; text-decoration: none; font-size: 14px; font-weight: 500;">
+                    🎬 视频 ({{ category_stats.video|default:0 }})
+                </a>
+                <a href="?category=audio{% if search_query %}&search={{ search_query }}{% endif %}" 
+                   style="padding: 8px 16px; background: {% if category_filter == 'audio' %}linear-gradient(135deg, #43e97b 0%, #38f9d7 100%){% else %}#f0f0f0{% endif %}; 
+                          color: {% if category_filter == 'audio' %}white{% else %}#666{% endif %}; 
+                          border-radius: 8px; text-decoration: none; font-size: 14px; font-weight: 500;">
+                    🎵 音频 ({{ category_stats.audio|default:0 }})
+                </a>
+                <a href="?category=document{% if search_query %}&search={{ search_query }}{% endif %}" 
+                   style="padding: 8px 16px; background: {% if category_filter == 'document' %}linear-gradient(135deg, #fa709a 0%, #fee140 100%){% else %}#f0f0f0{% endif %}; 
+                          color: {% if category_filter == 'document' %}white{% else %}#666{% endif %}; 
+                          border-radius: 8px; text-decoration: none; font-size: 14px; font-weight: 500;">
+                    📄 文档 ({{ category_stats.document|default:0 }})
+                </a>
+                <a href="?category=archive{% if search_query %}&search={{ search_query }}{% endif %}" 
+                   style="padding: 8px 16px; background: {% if category_filter == 'archive' %}linear-gradient(135deg, #30cfd0 0%, #330867 100%){% else %}#f0f0f0{% endif %}; 
+                          color: {% if category_filter == 'archive' %}white{% else %}#666{% endif %}; 
+                          border-radius: 8px; text-decoration: none; font-size: 14px; font-weight: 500;">
+                    📦 压缩 ({{ category_stats.archive|default:0 }})
+                </a>
+                <a href="?category=code{% if search_query %}&search={{ search_query }}{% endif %}" 
+                   style="padding: 8px 16px; background: {% if category_filter == 'code' %}linear-gradient(135deg, #a8edea 0%, #fed6e3 100%){% else %}#f0f0f0{% endif %}; 
+                          color: {% if category_filter == 'code' %}white{% else %}#666{% endif %}; 
+                          border-radius: 8px; text-decoration: none; font-size: 14px; font-weight: 500;">
+                    💻 代码 ({{ category_stats.code|default:0 }})
+                </a>
+            </div>
+
+    {% if resp1 %}
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>名称</th>
+                                <th>日期</th>
+                                <th>类型</th>
+                                <th>文件大小</th>
+                                <th>操作</th>
+        </tr>
+                        </thead>
+                        <tbody>
+        {% for key in resp1 %}
+        <tr>
+                                <td style="font-weight: 500;">{{key.name}}</td>
+                                <td>{{key.last_modified|date:"Y-m-d H:i:s"}}</td>
+                                <td>{{key.content_type|default:"未知"}}</td>
+                                <td>{{key.bytes|filesizeformat}}</td>
+                                <td style="text-align: center;">
+                                    <input class="butt1" type="button" value="详情" onclick='window.location.href="/object_detail/" + encodeURIComponent("{{data2|escapejs}}") + "/" + encodeURIComponent("{{key.name|escapejs}}") + "/"' style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                                    
+                                    <input class="butt1" type="button" value="预览" onclick='previewFile("{{data2|escapejs}}", "{{key.name|escapejs}}", "{{key.content_type|default:""|escapejs}}")' style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                                    
+                                    <input class="butt1" type="button" value="重命名" onclick='renameFile("{{data2|escapejs}}", "{{key.name|escapejs}}")' style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                                    
+                                    <input class="butt1" type="button" value="下载" onclick='window.location.href="/download/" + encodeURIComponent("{{data2|escapejs}}") + "/" + encodeURIComponent("{{key.name|escapejs}}") + "/"'>
+                                    
+                                    <form method="post" id="deleteForm_{{ forloop.counter }}" style="display:inline;" onsubmit="return confirmDelete('{{key.name|escapejs}}')">
+                    {% csrf_token %}
+                    <input class="butt1" type="submit" value="删除">
+                </form>
+                                    <script>
+                                        document.getElementById('deleteForm_{{ forloop.counter }}').action = '/delete_file/' + encodeURIComponent('{{data2|escapejs}}') + '/' + encodeURIComponent('{{key.name|escapejs}}') + '/';
+                                    </script>
+            </td>
+        </tr>
+        {% endfor %}
+                        </tbody>
+    </table>
+                </div>
+
+                <!-- 分页 -->
+                <div class="pagination">
+        {% if resp1.has_previous %}
+                        <a href="?page=1{% if category_filter != 'all' %}&category={{ category_filter }}{% endif %}{% if search_query %}&search={{ search_query }}{% endif %}">|&lt; 第一页</a>
+                        <a href="?page={{ resp1.previous_page_number }}{% if category_filter != 'all' %}&category={{ category_filter }}{% endif %}{% if search_query %}&search={{ search_query }}{% endif %}">← 前一页</a>
+        {% endif %}
+                    <span>第 {{resp1.number}} 页 / 共 {{resp1.paginator.num_pages}} 页</span>
+        {% if resp1.has_next %}
+                        <a href="?page={{resp1.next_page_number}}{% if category_filter != 'all' %}&category={{ category_filter }}{% endif %}{% if search_query %}&search={{ search_query }}{% endif %}">下一页 →</a>
+                        <a href="?page={{resp1.paginator.num_pages}}{% if category_filter != 'all' %}&category={{ category_filter }}{% endif %}{% if search_query %}&search={{ search_query }}{% endif %}">最末页 &gt;|</a>
+                    {% endif %}
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <div class="empty-state-icon">📭</div>
+                    <div class="empty-state-text">暂无文件</div>
+                </div>
+        {% endif %}
+
+            <!-- 上传区域 -->
+            <div class="upload-section">
+                <h3>📤 上传文件</h3>
+                <form method="post" action="/upload/{{data2}}/" enctype="multipart/form-data" class="upload-form" onsubmit="return confirm('确定要上传该文件吗？')">
+            {% csrf_token %}
+                    <input type="file" name="myfile" required />
+                    <input class="butt1" type="submit" value="上传文件" style="background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); color: white; padding: 12px 30px; font-size: 16px;" />
+        </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- 预览模态框 -->
+    <div id="previewModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.8); z-index: 10000; overflow: auto;">
+        <div style="position: relative; max-width: 90%; max-height: 90%; margin: 20px auto; background: white; border-radius: 12px; padding: 20px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);">
+            <button onclick="closePreview()" style="position: absolute; top: 10px; right: 10px; background: #f0f0f0; border: none; border-radius: 50%; width: 40px; height: 40px; font-size: 24px; cursor: pointer; line-height: 1;">×</button>
+            <div id="previewContent" style="margin-top: 20px;"></div>
+    </div>
+</div>
+
+<!-- 删除确认函数 -->
+<script>
+    function confirmDelete(filename) {
+        return confirm(`确定要删除文件 "${filename}" 吗？\n此操作不可恢复！`);
+    }
+
+        // 文件预览函数
+        function previewFile(containerName, fileName, contentType) {
+            const modal = document.getElementById('previewModal');
+            const content = document.getElementById('previewContent');
+            const fileExt = fileName.split('.').pop().toLowerCase();
+            const previewUrl = '/preview_file/' + encodeURIComponent(containerName) + '/' + encodeURIComponent(fileName) + '/';
+            
+            modal.style.display = 'block';
+            content.innerHTML = '<div style="text-align: center; padding: 40px;"><div style="font-size: 48px; margin-bottom: 20px;">⏳</div><div>加载中...</div></div>';
+            
+            // 判断文件类型
+            const imageExts = ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'svg', 'webp'];
+            const textExts = ['txt', 'md', 'log', 'json', 'xml', 'yaml', 'yml', 'ini', 'conf', 'cfg', 'js', 'html', 'htm', 'css', 'py', 'java', 'cpp', 'c', 'php'];
+            
+            if (imageExts.includes(fileExt) || (contentType && contentType.includes('image'))) {
+                // 图片预览
+                content.innerHTML = '<img src="' + previewUrl + '" style="max-width: 100%; max-height: 80vh; border-radius: 8px;" onerror="this.parentElement.innerHTML=\'<div style=\\\'text-align:center;padding:40px;color:#999\\\'>无法加载图片</div>\'">';
+            } else if (textExts.includes(fileExt) || (contentType && (contentType.includes('text') || contentType.includes('json') || contentType.includes('xml') || contentType.includes('javascript') || contentType.includes('html')))) {
+                // 文本预览
+                fetch(previewUrl)
+                    .then(response => response.text())
+                    .then(text => {
+                        content.innerHTML = '<div style="background: #f8f9fa; padding: 20px; border-radius: 8px; max-height: 70vh; overflow: auto;"><pre style="margin: 0; font-family: \'Courier New\', monospace; font-size: 14px; white-space: pre-wrap; word-wrap: break-word;">' + escapeHtml(text) + '</pre></div>';
+                    })
+                    .catch(error => {
+                        content.innerHTML = '<div style="text-align: center; padding: 40px; color: #999;">预览失败: ' + error + '</div>';
+                    });
+            } else {
+                content.innerHTML = '<div style="text-align: center; padding: 40px; color: #999;">此文件类型不支持预览<br>请下载后查看</div>';
+            }
+        }
+
+        function closePreview() {
+            document.getElementById('previewModal').style.display = 'none';
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // 点击模态框外部关闭
+        document.getElementById('previewModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closePreview();
+            }
+        });
+
+        // 重命名文件函数
+        function renameFile(containerName, oldName) {
+            const newName = prompt(`请输入新的文件名：\n当前文件名: ${oldName}`, oldName);
+            
+            if (!newName || newName.trim() === '') {
+                return;
+            }
+            
+            const trimmedName = newName.trim();
+            
+            // 验证文件名
+            if (trimmedName === oldName) {
+                alert('新文件名与当前文件名相同！');
+                return;
+            }
+            
+            if (trimmedName.includes('/')) {
+                alert('文件名不能包含 "/" 字符！');
+                return;
+            }
+            
+            if (trimmedName.startsWith('.')) {
+                alert('文件名不能以 "." 开头！');
+                return;
+            }
+            
+            // 创建表单并提交
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = '/rename_file/' + encodeURIComponent(containerName) + '/' + encodeURIComponent(oldName) + '/';
+            
+            // 添加 CSRF token
+            const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]');
+            if (csrfToken) {
+                const csrfInput = document.createElement('input');
+                csrfInput.type = 'hidden';
+                csrfInput.name = 'csrfmiddlewaretoken';
+                csrfInput.value = csrfToken.value;
+                form.appendChild(csrfInput);
+            } else {
+                // 如果没有找到 CSRF token，尝试从 cookie 获取
+                const csrfInput = document.createElement('input');
+                csrfInput.type = 'hidden';
+                csrfInput.name = 'csrfmiddlewaretoken';
+                csrfInput.value = getCookie('csrftoken');
+                form.appendChild(csrfInput);
+            }
+            
+            // 添加新文件名
+            const nameInput = document.createElement('input');
+            nameInput.type = 'hidden';
+            nameInput.name = 'new_name';
+            nameInput.value = trimmedName;
+            form.appendChild(nameInput);
+            
+            document.body.appendChild(form);
+            form.submit();
+        }
+
+        // 获取 Cookie 函数
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+</script>
+</body>
+</html>

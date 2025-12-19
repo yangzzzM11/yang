@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Swift网盘登录</title>
+    {% load static %}
+    <link rel="stylesheet" type="text/css" href="{% static 'css/Login.css' %}">
+</head>
+<body>
+    <div id="login-container">
+        <div id="login">
+            <h1>Swift网盘</h1>
+            <div class="logo">
+                <img src="/static/images/admin.jpg"  alt="网盘Logo" width="130" height="100">
+            </div>
+            <form method="post" action="/login/">
+                {% csrf_token %}
+                <div class="form-group">
+                    <h2>用户名</h2>
+                    <input type="text" placeholder="请输入用户名" name="username" required>
+                </div>
+                <div class="form-group">
+                    <h2>密码</h2>
+                    <input type="password" placeholder="密码" name="password" required>
+                </div>
+                <div style="display:none;"> 
+                    <input id="text" type="text" name="next_url" value="{{ next_url }}"/>
+                </div>
+                {% if login_error_msg %}
+                    <div class="error-msg">
+                        <span>{{ login_error_msg }}</span>
+                    </div>
+                {% endif %}
+                <button class="login-btn" type="submit">登录</button>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

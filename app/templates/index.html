@@ -1,0 +1,192 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Swift网盘 - 登录</title>
+    <link rel="stylesheet" type="text/css" href="{% static 'css/Login.css' %}"/>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background-attachment: fixed;
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        #login {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 50px 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            width: 100%;
+            max-width: 450px;
+            text-align: center;
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        #login h1 {
+            color: #333;
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        #login h1 img {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            margin: 20px 0;
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+            border: 4px solid rgba(255, 255, 255, 0.8);
+        }
+
+        #login form {
+            margin-top: 30px;
+        }
+
+        #login h2 {
+            color: #555;
+            font-size: 14px;
+            font-weight: 600;
+            text-align: left;
+            margin: 20px 0 8px 0;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        #login input[type="text"],
+        #login input[type="password"] {
+            width: 100%;
+            padding: 15px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s;
+            background: #f8f9fa;
+            outline: none;
+        }
+
+        #login input[type="text"]:focus,
+        #login input[type="password"]:focus {
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+        }
+
+        #login input[type="text"]::placeholder,
+        #login input[type="password"]::placeholder {
+            color: #999;
+        }
+
+        .but {
+            width: 100%;
+            padding: 15px;
+            margin-top: 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .but:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+        }
+
+        .but:active {
+            transform: translateY(0);
+        }
+
+        #error-msg {
+            margin-top: 20px;
+            padding: 12px 20px;
+            background: #fee;
+            color: #c33;
+            border-radius: 8px;
+            border-left: 4px solid #c33;
+            text-align: center;
+            animation: shake 0.5s;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        #error-msg span {
+            color: #c33;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        @media (max-width: 480px) {
+            #login {
+                padding: 40px 30px;
+            }
+
+            #login h1 {
+                font-size: 28px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div id="login">
+        <h1>Swift网盘</h1>
+        <h1><img src="{% static 'images/admin.jpg' %}" alt="网盘Logo"/></h1>
+        <form method="post" action="/login/">
+            {% csrf_token %}
+            <h2>用户名</h2>
+            <input type="text" placeholder="请输入用户名" name="u" required autocomplete="username">
+            <h2>密码</h2>
+            <input type="password" placeholder="请输入密码" name="p" required autocomplete="current-password">
+            <div style="display:none;">
+                {% comment %} <input id="text" type="text" name="next_url" value="{{next_url}}"/> {% endcomment %}
+            </div>
+            {% if login_error_msg %}
+                <div id="error-msg">
+                    <span>{{login_error_msg}}</span>
+                </div>
+            {% endif %}
+            <button class="but" type="submit">登录</button>
+        </form>
+
+        <!-- 注册已移除 -->
+    </div>
+</body>
+</html>
